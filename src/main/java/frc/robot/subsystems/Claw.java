@@ -9,6 +9,7 @@ import com.revrobotics.spark.SparkMax;
 import edu.wpi.first.wpilibj.Compressor;
 import edu.wpi.first.wpilibj.DoubleSolenoid;
 import edu.wpi.first.wpilibj.PneumaticsModuleType;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Claw extends SubsystemBase {
@@ -21,6 +22,9 @@ public class Claw extends SubsystemBase {
   protected ServoMotor claw_motor;
   protected boolean claw_motor_active = false;
 
+  private static double h_out = 0.245;
+  private static double v_out = 0.490;
+
   /** Creates a new Claw. */
   public Claw(
       int sparkMaxCANID,
@@ -32,12 +36,12 @@ public class Claw extends SubsystemBase {
     this.claw_motor =
         new SparkMaxServoMotor(
             new SparkMax(sparkMaxCANID, MotorType.kBrushless),
-            0.68,
+            0.68, // 0.68
             false,
             null,
             null,
-            0.05,
-            0.05,
+            0.2,
+            0.3,
             0.0);
     this.claw_closed = false;
   }
@@ -67,7 +71,7 @@ public class Claw extends SubsystemBase {
   }
 
   public void dropClaw() {
-    this.claw_motor.setTargetPosition(0.111);
+    this.claw_motor.setTargetPosition(0.12);
   }
 
   public void liftClaw() {
@@ -105,7 +109,22 @@ public class Claw extends SubsystemBase {
       // V = 18.8 * cos(theta)
       // where theta is the angle above the horizontal.
 
+      // Convert encoder value into angle
+      // The sensor outputs 0.245 when it is perfectly horizontal, and 0.490
+      // when it is perfectly vertical.
+      double angle =
+          ((Math.PI / 2.0) / (v_out - h_out)) * (claw_motor.getEncoderPosition() - h_out);
+
+      // Output +3 volts when horizontal, +0 volts when vertical
+      // This helps counteract gravity
+
+      double voltage = -0.8 * Math.cos(angle);
+
+      claw_motor.setPowerAdjust(voltage);
+
       claw_motor.periodic();
+
+      SmartDashboard.putNumber("TargetPosition", claw_motor.getTargetPosition());
     }
 
     if (claw_solenoid_active) {

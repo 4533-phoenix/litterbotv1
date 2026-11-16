@@ -130,7 +130,6 @@ public abstract class ServoMotor extends SubsystemBase {
 
   @Override
   public void periodic() {
-
     // Since an absolute encoder only measures in a range of 0.0 to 1.0, we can't get multiple
     // rotations from a direct sensor output. We have to do extra stuff in order to account for
     // multiple
@@ -156,7 +155,7 @@ public abstract class ServoMotor extends SubsystemBase {
 
     if (active) {
       // Adjust velocity based on current error
-      double output = -pid.calculate(currentPosition, targetPosition);
+      double output = -pid.calculate(currentPosition, targetPosition) + powerAdjust;
 
       // Clamp output of PIDController based on which limits are active
       if (positiveLimit.isPresent() && !positiveLimit.get().get()) {
