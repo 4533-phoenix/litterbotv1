@@ -126,6 +126,7 @@ public abstract class ServoMotor extends SubsystemBase {
   public void deactivate() {
     this.active = false;
     this.pid.reset();
+    powerAdjust = 0.0;
   }
 
   @Override

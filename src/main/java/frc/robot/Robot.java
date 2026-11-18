@@ -46,8 +46,8 @@ public class Robot extends TimedRobot {
     // SmartDashboard.putNumber("OutputPower", m_robotContainer.km.getOutputPower());
     // SmartDashboard.putNumber("CurrentVelocity", m_robotContainer.km.getVelocity());
     CommandScheduler.getInstance().run();
-    SmartDashboard.putNumber("EncoderOutput", m_robotContainer.claw.debug_getEncoderOutput());
-    SmartDashboard.putNumber("MotorOutput", m_robotContainer.claw.debug_getMotorOutput());
+    SmartDashboard.putNumber("Position", this.m_robotContainer.claw.debug_getEncoderOutput());
+    SmartDashboard.putNumber("MotorOutput", this.m_robotContainer.claw.debug_getMotorOutput());
   }
 
   /** This function is called once each time the robot enters Disabled mode. */

@@ -6,6 +6,7 @@ package frc.robot.subsystems;
 
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
+import edu.wpi.first.math.controller.ArmFeedforward;
 import edu.wpi.first.wpilibj.Compressor;
 import edu.wpi.first.wpilibj.DoubleSolenoid;
 import edu.wpi.first.wpilibj.PneumaticsModuleType;
@@ -21,6 +22,8 @@ public class Claw extends SubsystemBase {
 
   protected ServoMotor claw_motor;
   protected boolean claw_motor_active = false;
+
+  protected ArmFeedforward claw_feedforward;
 
   private static double h_out = 0.245;
   private static double v_out = 0.490;
@@ -40,9 +43,10 @@ public class Claw extends SubsystemBase {
             false,
             null,
             null,
-            0.2,
+            1.5,
             0.3,
             0.0);
+    this.claw_feedforward = new ArmFeedforward(0.0, -0.8, 0.0);
     this.claw_closed = false;
   }
 
@@ -118,13 +122,14 @@ public class Claw extends SubsystemBase {
       // Output +3 volts when horizontal, +0 volts when vertical
       // This helps counteract gravity
 
-      double voltage = -0.8 * Math.cos(angle);
+      // double voltage = -0.8 * Math.cos(angle);
 
-      claw_motor.setPowerAdjust(voltage);
+      claw_motor.setPowerAdjust(claw_feedforward.calculate(angle, claw_motor.getEncoderVelocity()));
 
       claw_motor.periodic();
 
       SmartDashboard.putNumber("TargetPosition", claw_motor.getTargetPosition());
+      SmartDashboard.putNumber("CalculatedAngle", angle);
     }
 
     if (claw_solenoid_active) {
