@@ -24,6 +24,25 @@ public abstract class DualDrivetrain extends SubsystemBase {
   // A negative rotation should turn it left
   public void setDriveTrain(double fwd, double rot) {
     if (activated) {
+
+      // Calculate base voltage for both sides
+      double left = fwd + rot;
+      double right = fwd - rot;
+
+      // Apply normalization to either side
+      // Other examples compare against 1.0, but since we are using voltages,
+      // (not in a range of [-1.0, 1.0]) we will compare against the forward
+      // voltage.
+      if (Math.abs(left) > fwd) {
+        double overflow = Math.abs(left) - fwd;
+        left -= Math.abs(overflow) * Math.signum(left);
+        right -= Math.abs(overflow) * Math.signum(left);
+      } else if (Math.abs(right) > fwd) {
+        double overflow = Math.abs(right) - fwd;
+        left -= Math.abs(overflow) * Math.signum(right);
+        right -= Math.abs(overflow) * Math.signum(right);
+      }
+
       setVoltage(1, fwd + rot);
       setVoltage(2, fwd - rot);
     }

@@ -4,13 +4,13 @@
 
 package frc.robot;
 
-import edu.wpi.first.wpilibj.PneumaticsModuleType;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Constants.OperatorConstants;
-import frc.robot.commands.ClawCommand;
+import frc.robot.commands.DualDrivetrainCommand;
 import frc.robot.subsystems.Claw;
+import frc.robot.subsystems.TalonSRXDualDrivetrain;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -21,6 +21,7 @@ import frc.robot.subsystems.Claw;
 public class RobotContainer {
   // The robot's subsystems and commands are defined here...
   public final Claw claw;
+  public final TalonSRXDualDrivetrain dt;
   // Replace with CommandPS4Controller or CommandJoystick if needed
   private final CommandXboxController m_driverController =
       new CommandXboxController(OperatorConstants.kDriverControllerPort);
@@ -28,7 +29,8 @@ public class RobotContainer {
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
     // Configure the trigger bindings
-    claw = new Claw(60, PneumaticsModuleType.CTREPCM, 0, 1);
+    claw = null; // new Claw(60, PneumaticsModuleType.CTREPCM, 0, 1);
+    dt = new TalonSRXDualDrivetrain(2, 4, 3, 5);
   }
 
   /**
@@ -63,9 +65,7 @@ public class RobotContainer {
 
   public Command getTeleopCommand() {
     // m_driverController.getLeftY()
-    return new ClawCommand(
-        claw,
-        () -> m_driverController.a().getAsBoolean(),
-        () -> m_driverController.b().getAsBoolean());
+    return new DualDrivetrainCommand(
+        dt, -this.m_driverController.getRawAxis(1), this.m_driverController.getRawAxis(0));
   }
 }
