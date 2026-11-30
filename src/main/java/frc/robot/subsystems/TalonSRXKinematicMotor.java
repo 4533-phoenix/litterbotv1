@@ -9,6 +9,7 @@ import com.ctre.phoenix.motorcontrol.TalonSRXControlMode;
 import com.ctre.phoenix.motorcontrol.can.TalonSRX;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.wpilibj.DigitalInput;
+import edu.wpi.first.wpilibj.RobotController;
 import java.util.Optional;
 
 public class TalonSRXKinematicMotor extends KinematicMotor {
@@ -58,7 +59,8 @@ public class TalonSRXKinematicMotor extends KinematicMotor {
 
   @Override
   protected void setVoltage(double v) {
-    this.motor.set(TalonSRXControlMode.PercentOutput, v);
+    double battery_voltage = RobotController.getBatteryVoltage();
+    this.motor.set(TalonSRXControlMode.PercentOutput, v / battery_voltage);
   }
 
   @Override
