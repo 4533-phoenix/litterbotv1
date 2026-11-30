@@ -4,15 +4,14 @@
 
 package frc.robot.subsystems;
 
+import com.ctre.phoenix.motorcontrol.FollowerType;
 import com.ctre.phoenix.motorcontrol.TalonSRXControlMode;
 import com.ctre.phoenix.motorcontrol.can.TalonSRX;
 import edu.wpi.first.wpilibj.RobotController;
 
 public class TalonSRXDualDrivetrain extends DualDrivetrain {
 
-  // motor3 and motor 4 are (software) slaves of motor1 and motor2 respectively.
-  // (Supposedly there is a way to implement this in hardware, but applying the
-  // same voltage to both achieves the same result)
+  // motor3 and motor 4 are slaves of motor1 and motor2 respectively.
   private final TalonSRX motor1;
   private final TalonSRX motor2;
   private final TalonSRX motor3;
@@ -29,6 +28,10 @@ public class TalonSRXDualDrivetrain extends DualDrivetrain {
     motor3.setInverted(false);
     motor2.setInverted(true);
     motor4.setInverted(true);
+
+    // Set master-slave follow
+    motor3.follow(motor1, FollowerType.AuxOutput1);
+    motor4.follow(motor2, FollowerType.AuxOutput1);
   }
 
   @Override
@@ -39,11 +42,9 @@ public class TalonSRXDualDrivetrain extends DualDrivetrain {
     switch (wheel) {
       case 1:
         motor1.set(TalonSRXControlMode.PercentOutput, v / battery_voltage);
-        motor3.set(TalonSRXControlMode.PercentOutput, v / battery_voltage);
         break;
       case 2:
         motor2.set(TalonSRXControlMode.PercentOutput, v / battery_voltage);
-        motor4.set(TalonSRXControlMode.PercentOutput, v / battery_voltage);
         break;
     }
   }
