@@ -43,8 +43,8 @@ public abstract class DualDrivetrain extends SubsystemBase {
         right -= Math.abs(overflow) * Math.signum(right);
       }
 
-      setVoltage(1, fwd + rot);
-      setVoltage(2, fwd - rot);
+      setVoltage(1, left);
+      setVoltage(2, right);
     }
   }
 

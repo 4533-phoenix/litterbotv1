@@ -4,13 +4,16 @@
 
 package frc.robot;
 
+import edu.wpi.first.wpilibj.PneumaticsModuleType;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.button.CommandGenericHID;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import frc.robot.Constants.OperatorConstants;
 import frc.robot.commands.DualDrivetrainCommand;
 import frc.robot.subsystems.Claw;
+import frc.robot.subsystems.DualDrivetrain;
 import frc.robot.subsystems.TalonSRXDualDrivetrain;
+import java.util.function.Function;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -19,18 +22,20 @@ import frc.robot.subsystems.TalonSRXDualDrivetrain;
  * subsystems, commands, and trigger mappings) should be declared here.
  */
 public class RobotContainer {
-  // The robot's subsystems and commands are defined here...
-  public final Claw claw;
-  public final TalonSRXDualDrivetrain dt;
-  // Replace with CommandPS4Controller or CommandJoystick if needed
-  private final CommandXboxController m_driverController =
-      new CommandXboxController(OperatorConstants.kDriverControllerPort);
+
+  private final DualDrivetrain dt;
+  private final Claw claw;
+  private final CommandGenericHID hid;
+
+  private static final double DT_VOLTAGE = 3.0;
+  private static final double TRIGGER_RAMP = 1.5;
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
     // Configure the trigger bindings
-    claw = null; // new Claw(60, PneumaticsModuleType.CTREPCM, 0, 1);
+    claw = new Claw(60, PneumaticsModuleType.CTREPCM, 0, 1);
     dt = new TalonSRXDualDrivetrain(2, 4, 3, 5);
+    hid = new CommandGenericHID(0);
   }
 
   /**
@@ -43,13 +48,15 @@ public class RobotContainer {
    * joysticks}.
    */
   private void configureBindings() {
-    // Schedule `ExampleCommand` when `exampleCondition` changes to `true`
-    /*new Trigger(m_exampleSubsystem::exampleCondition)
-    .onTrue(new ExampleCommand(m_exampleSubsystem));*/
+    // UNFINISHED
+    /*Trigger button_a = hid.button(1);
 
-    // Schedule `exampleMethodCommand` when the Xbox controller's B button is pressed,
-    // cancelling on release.
-    // m_driverController.b().whileTrue(m_exampleSubsystem.exampleMethodCommand());
+    ClawCommand claw_command = new ClawCommand(
+      claw,
+
+      );
+    */
+    // Drops the claw
   }
 
   /**
@@ -64,8 +71,25 @@ public class RobotContainer {
   } */
 
   public Command getTeleopCommand() {
-    // m_driverController.getLeftY()
+
+    Function<Double, Double> trigger_smooth =
+        trigger -> Math.pow(Math.pow(2, TRIGGER_RAMP - 1.0) * trigger, 1.0 / TRIGGER_RAMP);
+
     return new DualDrivetrainCommand(
-        dt, -this.m_driverController.getRawAxis(1), this.m_driverController.getRawAxis(0));
+        dt,
+        () -> DT_VOLTAGE * -hid.getRawAxis(1), // Use joystick
+        () ->
+            DT_VOLTAGE * trigger_smooth.apply(hid.getRawAxis(3) - hid.getRawAxis(2)) // Use triggers
+        );
+  }
+
+  public void activate() {
+    dt.activate();
+    claw.activate();
+  }
+
+  public void deactivate() {
+    dt.deactivate();
+    claw.deactivate();
   }
 }

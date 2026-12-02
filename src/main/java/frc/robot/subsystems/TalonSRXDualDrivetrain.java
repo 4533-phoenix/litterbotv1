@@ -30,8 +30,8 @@ public class TalonSRXDualDrivetrain extends DualDrivetrain {
     motor4.setInverted(true);
 
     // Set master-slave follow
-    motor3.follow(motor1, FollowerType.AuxOutput1);
-    motor4.follow(motor2, FollowerType.AuxOutput1);
+    motor3.follow(motor1, FollowerType.PercentOutput);
+    motor4.follow(motor2, FollowerType.PercentOutput);
   }
 
   @Override
@@ -39,6 +39,7 @@ public class TalonSRXDualDrivetrain extends DualDrivetrain {
     double battery_voltage = RobotController.getBatteryVoltage();
     // Since motor.set takes a percentage of the battery's voltage, we use the current
     // voltage and the voltage we want to determine the percentage to set.
+    System.out.println(v);
     switch (wheel) {
       case 1:
         motor1.set(TalonSRXControlMode.PercentOutput, v / battery_voltage);
