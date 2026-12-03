@@ -28,6 +28,9 @@ public class Claw extends SubsystemBase {
   private static double h_out = 0.245;
   private static double v_out = 0.490;
 
+  public static double DROP_POS = 0.12;
+  public static double LIFT_POS = 0.68;
+
   /** Creates a new Claw. */
   public Claw(
       int sparkMaxCANID,
@@ -39,7 +42,7 @@ public class Claw extends SubsystemBase {
     this.claw_motor =
         new SparkMaxServoMotor(
             new SparkMax(sparkMaxCANID, MotorType.kBrushless),
-            0.68, // 0.68
+            LIFT_POS,
             false,
             null,
             null,
@@ -75,11 +78,11 @@ public class Claw extends SubsystemBase {
   }
 
   public void dropClaw() {
-    this.claw_motor.setTargetPosition(0.12);
+    this.claw_motor.setTargetPosition(DROP_POS);
   }
 
   public void liftClaw() {
-    this.claw_motor.setTargetPosition(0.68);
+    this.claw_motor.setTargetPosition(LIFT_POS);
   }
 
   public void openClaw() {
@@ -90,12 +93,16 @@ public class Claw extends SubsystemBase {
     claw_closed = true;
   }
 
-  public double debug_getEncoderOutput() {
+  public double getEncoderOutput() {
     return this.claw_motor.getEncoderPosition();
   }
 
-  public double debug_getMotorOutput() {
+  public double getMotorPower() {
     return this.claw_motor.getOutputPower();
+  }
+
+  public double getEncoderVelocity() {
+    return this.claw_motor.getEncoderVelocity();
   }
 
   @Override
