@@ -33,7 +33,7 @@ public abstract class DualDrivetrain extends SubsystemBase {
       // Other examples compare against 1.0, but since we are using voltages,
       // (not in a range of [-1.0, 1.0]) we will compare against the forward
       // voltage.
-      if (Math.abs(left) > fwd) {
+      /*if (Math.abs(left) > fwd) {
         double overflow = Math.abs(left) - fwd;
         left -= Math.abs(overflow) * Math.signum(left);
         right -= Math.abs(overflow) * Math.signum(left);
@@ -41,7 +41,7 @@ public abstract class DualDrivetrain extends SubsystemBase {
         double overflow = Math.abs(right) - fwd;
         left -= Math.abs(overflow) * Math.signum(right);
         right -= Math.abs(overflow) * Math.signum(right);
-      }
+      }*/
 
       setVoltage(1, left);
       setVoltage(2, right);

@@ -52,7 +52,7 @@ public class Robot extends TimedRobot {
   /** This function is called once each time the robot enters Disabled mode. */
   @Override
   public void disabledInit() {
-    // m_robotContainer.claw.deactivate();
+    m_robotContainer.deactivate();
   }
 
   @Override
@@ -82,8 +82,7 @@ public class Robot extends TimedRobot {
     /*if (m_autonomousCommand != null) {
       m_autonomousCommand.cancel();
     }*/
-    // m_robotContainer.km.activate();
-    // m_robotContainer.claw.activate(true, false);
+    m_robotContainer.activate();
     CommandScheduler.getInstance().schedule(m_robotContainer.getTeleopCommand());
   }
 

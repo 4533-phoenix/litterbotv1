@@ -11,9 +11,19 @@ import edu.wpi.first.wpilibj.Compressor;
 import edu.wpi.first.wpilibj.DoubleSolenoid;
 import edu.wpi.first.wpilibj.PneumaticsModuleType;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.commands.ClawArmCommand;
+import frc.robot.commands.ClawGrabberCommand;
 
 public class Claw extends SubsystemBase {
+
+  public static enum ClawArmPosition {
+    Dropped,
+    Lifted
+  }
+
   protected Compressor claw_compressor;
 
   protected DoubleSolenoid claw_solenoid;
@@ -46,11 +56,27 @@ public class Claw extends SubsystemBase {
             false,
             null,
             null,
-            1.5,
-            0.3,
+            2.0,
+            0.0,
             0.0);
-    this.claw_feedforward = new ArmFeedforward(0.0, -0.8, 0.0);
+    this.claw_feedforward = new ArmFeedforward(0.0, -1.0, 0.0);
     this.claw_closed = false;
+  }
+
+  public boolean isInState(ClawArmPosition state) {
+    return (Math.abs(
+            ((state == ClawArmPosition.Dropped) ? DROP_POS : LIFT_POS) - getEncoderOutput())
+        < 0.1);
+  }
+
+  public Command makeCommand(ClawArmPosition state, boolean is_closed) {
+    SequentialCommandGroup command = new SequentialCommandGroup();
+    // If the claw isn't already in the required state (dropped or lifted)
+    if (!isInState(state)) {
+      command.addCommands(new ClawArmCommand(this, () -> state));
+    }
+    command.addCommands(new ClawGrabberCommand(this, () -> is_closed));
+    return command;
   }
 
   public void activate(boolean motor, boolean solenoid) {

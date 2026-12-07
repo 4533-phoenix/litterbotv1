@@ -26,6 +26,7 @@ public class ClawGrabberCommand extends InstantCommand {
   // Called when the command is initially scheduled.
   @Override
   public void initialize() {
+    System.out.println("ClawGrabberCommand ran");
     if (is_closed.get()) {
       claw.closeClaw();
     } else {

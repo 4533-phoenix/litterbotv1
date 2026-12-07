@@ -11,21 +11,15 @@ import java.util.function.Supplier;
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class ClawArmCommand extends Command {
 
-  public enum ClawArmAction {
-    NoAction,
-    DropClaw,
-    LiftClaw
-  }
-
   private boolean finished = false;
 
   private final Claw claw;
-  private final Supplier<ClawArmAction> input;
+  private final Supplier<Claw.ClawArmPosition> input;
 
-  private ClawArmAction current_claw_state;
+  private Claw.ClawArmPosition current_claw_state;
 
   /** Creates a new ClawArmCommand. */
-  public ClawArmCommand(Claw claw, Supplier<ClawArmAction> input) {
+  public ClawArmCommand(Claw claw, Supplier<Claw.ClawArmPosition> input) {
     // Use addRequirements() here to declare subsystem dependencies.
     this.claw = claw;
     this.input = input;
@@ -35,15 +29,14 @@ public class ClawArmCommand extends Command {
   // Called when the command is initially scheduled.
   @Override
   public void initialize() {
+    System.out.println("ClawArmCommand started");
     finished = false;
-    if (input.get() == ClawArmAction.DropClaw) {
+    if (input.get() == Claw.ClawArmPosition.Dropped) {
       claw.dropClaw();
-      current_claw_state = ClawArmAction.DropClaw;
-    } else if (input.get() == ClawArmAction.LiftClaw) {
+      current_claw_state = Claw.ClawArmPosition.Dropped;
+    } else if (input.get() == Claw.ClawArmPosition.Lifted) {
       claw.liftClaw();
-      current_claw_state = ClawArmAction.LiftClaw;
-    } else {
-      current_claw_state = ClawArmAction.NoAction;
+      current_claw_state = Claw.ClawArmPosition.Lifted;
     }
   }
 
@@ -52,26 +45,17 @@ public class ClawArmCommand extends Command {
   public void execute() {
     // The command cannot be finished if the arm is still moving
     if ((Math.abs(claw.getEncoderVelocity()) > 0.05) && !finished) {
-
-      // If the command is to drop the claw and we are close enough to the dropped position
-      if ((current_claw_state == ClawArmAction.DropClaw)
-          && (Math.abs(Claw.DROP_POS - claw.getEncoderOutput()) < 0.1)) {
-        // The command is finished
-        end(false);
-      }
-
-      // If the command is to lift the claw and we are close enough to the lifted position
-      else if ((current_claw_state == ClawArmAction.DropClaw)
-          && (Math.abs(Claw.DROP_POS - claw.getEncoderOutput()) < 0.1)) {
-        end(false);
+      if (claw.isInState(current_claw_state)) {
+        finished = true;
       }
     }
+    System.out.println("ClawArmCommand running");
   }
 
   // Called once the command ends or is interrupted.
   @Override
   public void end(boolean interrupted) {
-    finished = true;
+    System.out.println("ClawArmCommand finished");
   }
 
   // Returns true when the command should end.

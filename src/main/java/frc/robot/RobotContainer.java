@@ -6,18 +6,15 @@ package frc.robot;
 
 import edu.wpi.first.wpilibj.PneumaticsModuleType;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandGenericHID;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import frc.robot.commands.ClawArmCommand;
-import frc.robot.commands.ClawGrabberCommand;
 import frc.robot.commands.DualDrivetrainCommand;
 import frc.robot.subsystems.Claw;
 import frc.robot.subsystems.DualDrivetrain;
 import frc.robot.subsystems.TalonSRXDualDrivetrain;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -41,6 +38,7 @@ public class RobotContainer {
     claw = new Claw(60, PneumaticsModuleType.CTREPCM, 0, 1);
     dt = new TalonSRXDualDrivetrain(2, 4, 3, 5);
     hid = new CommandGenericHID(0);
+    configureBindings();
   }
 
   /**
@@ -56,48 +54,15 @@ public class RobotContainer {
     Trigger button_a = hid.button(1); // Drop the claw, close grabber to grab object
     Trigger button_y = hid.button(4); // Lift the claw, open grabber to drop object in bin
 
-    // These variables persist the state of button_a and button_y from when it was pressed to
-    // when the commands finish.
-    // We need to use AtomicBoolean so that it can be accessed in an outside scope such as
-    // set_state_command or claw_arm_command.
-    final AtomicBoolean button_a_state = new AtomicBoolean(false);
-    final AtomicBoolean button_y_state = new AtomicBoolean(false);
-
-    // Create command to manage button state
-    InstantCommand set_state_command =
-        new InstantCommand() {
-          public void initialize() {
-            button_a_state.set(button_a.getAsBoolean());
-            button_y_state.set(button_y.getAsBoolean());
-          }
-        };
-
-    // Create command to control claw arm
-    ClawArmCommand claw_arm_command =
-        new ClawArmCommand(
-            claw,
-            () ->
-                (button_a_state.get())
-                    ? ClawArmCommand.ClawArmAction.DropClaw
-                    : (button_y_state.get())
-                        ? ClawArmCommand.ClawArmAction.LiftClaw
-                        : ClawArmCommand.ClawArmAction.NoAction);
-
-    // Create command to control claw grabber
-    ClawGrabberCommand claw_grabber_command =
-        new ClawGrabberCommand(claw, () -> button_a_state.get());
-
-    // Create claw sequence command
-    // First, persist the button states (pressed or not pressed)
-    // Then, move the arm into the correct position (lifted or dropped)
-    // Finally, activate the grabber (open or closed)
-    SequentialCommandGroup claw_sequence =
-        set_state_command.andThen(claw_arm_command.andThen(claw_grabber_command));
-
-    // Bind each button to the claw sequence
     button_a.onTrue(
-        claw_sequence); // (note: onTrue means when it is initially pressed, not while it is held)
-    button_y.onTrue(claw_sequence);
+        Commands.defer(
+            () ->
+                claw.makeCommand(
+                    Claw.ClawArmPosition.Dropped, true), // Use the command factory to bind
+            Set.of(claw)));
+
+    button_y.onTrue(
+        Commands.defer(() -> claw.makeCommand(Claw.ClawArmPosition.Lifted, false), Set.of(claw)));
   }
 
   /**
@@ -120,7 +85,8 @@ public class RobotContainer {
         dt,
         () -> DT_VOLTAGE * -hid.getRawAxis(1), // Use joystick
         () ->
-            DT_VOLTAGE * trigger_smooth.apply(hid.getRawAxis(3) - hid.getRawAxis(2)) // Use triggers
+            DT_VOLTAGE
+                * /*trigger_smooth.apply */ (hid.getRawAxis(3) - hid.getRawAxis(2)) // Use triggers
         );
   }
 
